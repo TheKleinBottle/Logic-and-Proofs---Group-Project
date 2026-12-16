@@ -1,6 +1,6 @@
 Require Import ssreflect ssrbool.
-From Stdlib Require Import List.
-From Stdlib Require Import Bool.Bool.
+Require Import List.
+Require Import Bool.Bool.
 
 (* propositional formulas *)
 Inductive PROP :=
@@ -72,6 +72,60 @@ induction H; move => I ps.
     move => p0. 
     move => test.
     elim test.
+    move => eqa.
+    rewrite <- eqa.
+    exact hyp.
+    move => inp0. 
+    apply ps.
+    exact inp0.
+  + move => pvalib.
+    apply IHpnd3.
+    unfold psuits.
+    move => p0 test.
+    elim test.
+    move => bp0.
+    rewrite <- bp0.
+    exact pvalib.
+    move => inp0.
+    apply ps.
+    exact inp0.
+- simpl.
+  apply andb_true_iff.
+  split.
+  + apply (IHpnd1 I ps).
+  + apply (IHpnd2 I ps).
+- assert (pval I (PAND A B) = true).
+  exact (IHpnd I ps).
+  simpl in H0.
+  apply andb_true_iff in H0.
+  destruct H0.
+  exact H0.
+- assert (pval I (PAND A B) = true).
+  exact (IHpnd I ps).
+  simpl in H0.
+  apply andb_true_iff in H0.
+  destruct H0.
+  exact H1.
+- simpl.
+  elim E: (pval I A).
+  apply (IHpnd I).
+  unfold psuits.
+  move => p0.
+  simpl.
+  move => inp0g.
+  elim inp0g.
+  move => Ap0.
+  rewrite <- Ap0.
+  exact E.
+  apply ps.
+  trivial.
+
+  
+
+  
+  
+
+
     
 
 
