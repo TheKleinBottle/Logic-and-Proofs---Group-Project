@@ -119,14 +119,35 @@ induction H; move => I ps.
   exact E.
   apply ps.
   trivial.
+- simpl in IHpnd2.
+  assert (pval I A = true).
+    apply(IHpnd1 I ps).
+  assert ((if pval I A then pval I B else true) = true).
+    apply (IHpnd2 I ps).
+  rw H1 in H2.
+  exact H2.
+- simpl.
+  case E: (pval I A).
+  trivial.
+  trivial.
+- simpl in IHpnd.
+  assert (false = true).
+    exact (IHpnd I ps).
+  discriminate.
+- simpl in IHpnd.
+  apply IHpnd.
+  unfold psuits in ps.
+  unfold psuits.
+  move => p0 inp0g.
+  simpl in ps.
+  assert (B = p0 \/ In p0 G -> pval I p0 = true).
+    exact (ps p0).
+  apply H0.
+  right.
+  exact inp0g.
 
-  
+Qed. 
 
-  
-  
-
-
-    
 
 
 (* If-then-else formulas *)
@@ -153,7 +174,24 @@ Proof. by move => T a l l' h x [<-|hx]; [left | right; apply h]. Qed.
 
 Lemma nd_incl : forall G p, nd G p -> forall G', incl G G' -> nd G' p.
 Proof.
-Admitted.
+
+  move => G0 p0 ndgp G1 inclgg.
+  induction ndgp.
+  - apply Fe.
+    exact (IHndgp inclgg).
+  - apply Ax.
+    unfold incl in inclgg.
+    apply (inclgg p H).
+  - apply Ii.
+     
+
+
+  
+
+  
+
+
+  
 
 (* Discharges the inclusion goals we meet below *)
 Ltac incl_tac := let x := fresh in move => x /=; rewrite ?in_app_iff /=; tauto.
