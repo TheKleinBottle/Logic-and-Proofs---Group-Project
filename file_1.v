@@ -1,6 +1,6 @@
 Require Import ssreflect ssrbool.
-Require Import List.
-Require Import Bool.Bool.
+From Stdlib Require Import List.
+From Stdlib Require Import Bool.Bool.
 
 (* propositional formulas *)
 Inductive PROP :=
@@ -51,104 +51,124 @@ Lemma psound : forall G p, pnd G p ->
                            forall I, psuits I G -> pval I p = true.
 Proof. 
 move => G p H.
-induction H; move => I ps.
-- apply (ps p H).
-- simpl.
-  apply orb_true_iff.
-  left.
-  apply (IHpnd I ps).
-- simpl.
-  apply orb_true_iff.
-  right.
-  apply (IHpnd I ps).
-- simpl in IHpnd1.
-  assert(pval I A || pval I B = true).
-    apply (IHpnd1 I ps).
-  apply orb_true_iff in H2.
-  case H2.
-  + move => hyp.
-    apply IHpnd2.
-    unfold psuits.
-    move => p0. 
-    move => test.
-    elim test.
-    move => eqa.
-    rewrite <- eqa.
-    exact hyp.
-    move => inp0. 
-    apply ps.
-    exact inp0.
-  + move => pvalib.
-    apply IHpnd3.
-    unfold psuits.
-    move => p0 test.
-    elim test.
-    move => bp0.
-    rewrite <- bp0.
-    exact pvalib.
-    move => inp0.
-    apply ps.
-    exact inp0.
-- simpl.
-  apply andb_true_iff.
-  split.
-  + apply (IHpnd1 I ps).
-  + apply (IHpnd2 I ps).
-- assert (pval I (PAND A B) = true).
-  exact (IHpnd I ps).
-  simpl in H0.
-  apply andb_true_iff in H0.
-  destruct H0.
-  exact H0.
-- assert (pval I (PAND A B) = true).
-  exact (IHpnd I ps).
-  simpl in H0.
-  apply andb_true_iff in H0.
-  destruct H0.
-  exact H1.
-- simpl.
-  elim E: (pval I A).
-  apply (IHpnd I).
+induction H.
+- move => I.
   unfold psuits.
   move => p0.
+  exact (p0 p H).
+- move => I.
+  move => H2.
   simpl.
-  move => inp0g.
-  elim inp0g.
-  move => Ap0.
-  rewrite <- Ap0.
-  exact E.
-  apply ps.
-  trivial.
-- simpl in IHpnd2.
-  assert (pval I A = true).
-    apply(IHpnd1 I ps).
-  assert ((if pval I A then pval I B else true) = true).
-    apply (IHpnd2 I ps).
-  rw H1 in H2.
-  exact H2.
-- simpl.
-  case E: (pval I A).
-  trivial.
-  trivial.
-- simpl in IHpnd.
-  assert (false = true).
-    exact (IHpnd I ps).
-  discriminate.
-- simpl in IHpnd.
-  apply IHpnd.
-  unfold psuits in ps.
-  unfold psuits.
-  move => p0 inp0g.
-  simpl in ps.
-  assert (B = p0 \/ In p0 G -> pval I p0 = true).
-    exact (ps p0).
-  apply H0.
+  apply Bool.orb_true_iff.
+  left.
+  exact (IHpnd I H2).
+- move => I.
+  move => H2.
+  simpl.
+  apply Bool.orb_true_iff.
   right.
-  exact inp0g.
-
-Qed. 
-
-
+  exact (IHpnd I H2).
+- move => I.
+  move => H2.
+  assert (Hpor : pval I (POR A B) = true).
+  apply IHpnd1.
+  exact H2.
+  simpl in Hpor.
+  apply Bool.orb_true_iff in Hpor.
+  destruct Hpor as [HA | HB].
+  apply IHpnd2.
+  unfold psuits.
+  move => p Hp.
+  simpl in Hp.
+  destruct Hp as [Hp | Hp].
+  rewrite <- Hp.
+  exact HA.
+  unfold psuits in H2.
+  exact (H2 p Hp).
+  apply IHpnd3.
+  unfold psuits.
+  move => p Hp.
+  simpl in Hp.
+  destruct Hp as [Hp | Hp].
+  rewrite <- Hp.
+  apply HB.
+  unfold psuits in H2.
+  exact (H2 p Hp).
+- move => I.
+  move => H2.
+  simpl.
+  apply Bool.andb_true_iff.
+  split.
+  exact (IHpnd1 I H2).
+  exact (IHpnd2 I H2).
+- move => I.
+  move => H2.
+  assert (Hconj: pval I (PAND A B) = true).
+  exact (IHpnd I H2).
+  simpl in Hconj.
+  apply Bool.andb_true_iff in Hconj.
+  destruct Hconj as [HA HB].
+  exact HA.
+- move => I.
+  move => H2.
+  assert (Hconj: pval I (PAND A B) = true).
+  exact (IHpnd I H2).
+  simpl in Hconj.
+  apply Bool.andb_true_iff in Hconj.
+  destruct Hconj as [HA HB].
+  exact HB.
+- move => I.
+  move => H2.
+  simpl.
+  destruct (pval I A) eqn:HA.
+  apply IHpnd.
+  unfold psuits.
+  move => p Hp.
+  destruct Hp as [Hp | Hp].
+  rewrite <- Hp.
+  exact HA.
+  unfold psuits in H2.
+  exact (H2 p Hp).
+  reflexivity.
+- move => I.
+  move => H2.
+  assert (Himp: pval I (PIMP A B) = true).
+  exact (IHpnd2 I H2).
+  simpl in Himp.
+  destruct (pval I A) eqn:HA.
+  exact Himp.
+  assert (pval I A = true).
+  exact (IHpnd1 I H2).
+  rewrite H1 in HA.
+  discriminate HA.
+- move => I.
+  move => H2.
+  simpl.
+  apply Bool.orb_true_iff.
+  destruct (pval I A) eqn:HA.
+  left.
+  reflexivity.
+  right.
+  reflexivity.
+- move => I.
+  move => H2.
+  destruct (pval I A) eqn:HA.
+  reflexivity.
+  apply IHpnd in H2.
+  simpl in H2.
+  exact H2.
+- move => I. 
+  unfold psuits.
+  move => p.
+  apply IHpnd.
+  unfold psuits.
+  move => C HC.
+  assert (In C (B :: G)).
+  simpl.
+  right.
+  exact HC.
+  exact (p C H0).
+Qed.
 
 (* If-then-else formulas *)
 Inductive prop :=
@@ -168,30 +188,43 @@ Inductive nd : list prop -> prop -> Prop :=
 
 (* One structural lemma: any context containing G will do.
    It covers weakening, exchange and contraction at once. *)
+   
+(* says that L subset L' then a::L subset a::L' *)
 Lemma incl_cc : forall (A : Type) (a : A) l l',
                      incl l l' -> incl (a::l) (a::l').
 Proof. by move => T a l l' h x [<-|hx]; [left | right; apply h]. Qed.
 
 Lemma nd_incl : forall G p, nd G p -> forall G', incl G G' -> nd G' p.
 Proof.
+  move => G p H.
+  induction H.
+  - move => G' h.
+    apply Fe.
+    apply IHnd.
+    exact h.
+  - move => G' h.
+    apply Ax.
+    apply  h.
+    exact H.
+  - move => G' h.
+    apply Ii.
+    assert (incl (p::G) (p :: G')).
+    apply incl_cc.
+    exact h.
+    apply IHnd.
+    exact H0.
+  - move => G' H1.
+    apply (Ie G' p q).
+    apply IHnd1.
+    exact H1.
+    apply IHnd2.
+    exact H1.
+  - move => G' H1.
+    apply Cl.
+Qed.
 
-  move => G0 p0 ndgp G1 inclgg.
-  induction ndgp.
-  - apply Fe.
-    exact (IHndgp inclgg).
-  - apply Ax.
-    unfold incl in inclgg.
-    apply (inclgg p H).
-  - apply Ii.
-     
 
 
-  
-
-  
-
-
-  
 
 (* Discharges the inclusion goals we meet below *)
 Ltac incl_tac := let x := fresh in move => x /=; rewrite ?in_app_iff /=; tauto.
@@ -199,12 +232,21 @@ Ltac incl_tac := let x := fresh in move => x /=; rewrite ?in_app_iff /=; tauto.
 Lemma weak : forall G1 G2 A p,
     nd (G1++G2) p -> nd (G1++A::G2) p.
 Proof.
-Admitted.
+  move => G1 G2 A p H.
+  assert (incl (G1 ++ G2) (G1 ++ A :: G2)).
+  incl_tac.
+  apply (nd_incl (G1 ++ G2) p H (G1 ++ A::G2)).
+  exact H0.
+Qed.
 
 Lemma weak_cons : forall A G p,
     nd G p -> nd (A::G) p.
 Proof.
-Admitted.
+  move => A G p H.
+  assert (incl (G) (A::G)).
+  incl_tac.
+  apply (nd_incl G p H (A :: G) H0).
+Qed.
 
 
 (* truth values for IFE formulas *)
@@ -227,6 +269,59 @@ Definition suits I G :=
 you may admit it before doing the next lemmas *)
 Lemma sound : forall G p, nd G p -> forall I, suits I G -> val I p = true.
 Proof.
+move => G p.
+move => H.
+induction H.
+- move => I.
+  move => h.
+  assert (val I BOT = true).
+  exact (IHnd I h).
+  simpl in H0.
+  discriminate.
+- move => I.
+  unfold suits.
+  move => h.
+  exact (h p H).
+- move => I.
+  move => h.
+  simpl.
+  destruct (val I p) eqn:Hp.
+  destruct (val I q) eqn:Hq.
+  reflexivity.
+  assert (val I q = true).
+  apply IHnd.
+  unfold suits.
+  move => r Hr.
+  unfold suits in h.
+  simpl in Hr.
+  destruct Hr as [Heq | Hin].
+  symmetry in Heq.
+  rewrite Heq.
+  exact Hp.
+  exact (h r Hin).
+  rewrite Hq in H0.
+  exact H0.
+  reflexivity.
+- move => I.
+  move => h.
+  simpl in IHnd2.
+  destruct (val I p) eqn:Hp.
+  destruct (val I q) eqn:Hq.
+  reflexivity.
+  assert ((if val I p then if val I q then true else false else true) = true).
+  apply IHnd2.
+  exact h.
+  rewrite Hp Hq in H1.
+  exact H1.
+  assert (val I p = true).
+  apply IHnd1.
+  exact h.
+  rewrite Hp in H1.
+  discriminate.
+- move => I.
+
+  
+  
 Admitted.
 
 
