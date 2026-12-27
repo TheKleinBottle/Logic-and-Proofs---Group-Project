@@ -51,20 +51,25 @@ Lemma psound : forall G p, pnd G p ->
                            forall I, psuits I G -> pval I p = true.
 Proof. 
 move => G p H.
-induction H; move => I.
-- move => p0.
+induction H.
+- move => I.
+  unfold psuits.
+  move => p0.
   exact (p0 p H).
-- move => H2.
+- move => I.
+  move => H2.
   simpl.
   apply Bool.orb_true_iff.
   left.
   exact (IHpnd I H2).
-- move => H2.
+- move => I.
+  move => H2.
   simpl.
   apply Bool.orb_true_iff.
   right.
   exact (IHpnd I H2).
-- move => H2.
+- move => I.
+  move => H2.
   assert (Hpor : pval I (POR A B) = true).
   apply IHpnd1.
   exact H2.
@@ -89,27 +94,31 @@ induction H; move => I.
   apply HB.
   unfold psuits in H2.
   exact (H2 p Hp).
-- move => H2.
+- move => I.
+  move => H2.
   simpl.
   apply Bool.andb_true_iff.
   split.
   exact (IHpnd1 I H2).
   exact (IHpnd2 I H2).
-- move => H2.
+- move => I.
+  move => H2.
   assert (Hconj: pval I (PAND A B) = true).
   exact (IHpnd I H2).
   simpl in Hconj.
   apply Bool.andb_true_iff in Hconj.
   destruct Hconj as [HA HB].
   exact HA.
-- move => H2.
+- move => I.
+  move => H2.
   assert (Hconj: pval I (PAND A B) = true).
   exact (IHpnd I H2).
   simpl in Hconj.
   apply Bool.andb_true_iff in Hconj.
   destruct Hconj as [HA HB].
   exact HB.
-- move => H2.
+- move => I.
+  move => H2.
   simpl.
   destruct (pval I A) eqn:HA.
   apply IHpnd.
@@ -121,7 +130,8 @@ induction H; move => I.
   unfold psuits in H2.
   exact (H2 p Hp).
   reflexivity.
-- move => H2.
+- move => I.
+  move => H2.
   assert (Himp: pval I (PIMP A B) = true).
   exact (IHpnd2 I H2).
   simpl in Himp.
@@ -131,7 +141,8 @@ induction H; move => I.
   exact (IHpnd1 I H2).
   rewrite H1 in HA.
   discriminate HA.
-- move => H2.
+- move => I.
+  move => H2.
   simpl.
   apply Bool.orb_true_iff.
   destruct (pval I A) eqn:HA.
@@ -139,13 +150,15 @@ induction H; move => I.
   reflexivity.
   right.
   reflexivity.
-- move => H2.
+- move => I.
+  move => H2.
   destruct (pval I A) eqn:HA.
   reflexivity.
   apply IHpnd in H2.
   simpl in H2.
   exact H2.
-- unfold psuits.
+- move => I. 
+  unfold psuits.
   move => p.
   apply IHpnd.
   unfold psuits.
@@ -184,26 +197,34 @@ Proof. by move => T a l l' h x [<-|hx]; [left | right; apply h]. Qed.
 Lemma nd_incl : forall G p, nd G p -> forall G', incl G G' -> nd G' p.
 Proof.
   move => G p H.
-  induction H; move => G' h.
-  - apply Fe.
+  induction H.
+  - move => G' h.
+    apply Fe.
     apply IHnd.
     exact h.
-  - apply Ax.
+  - move => G' h.
+    apply Ax.
     apply  h.
     exact H.
-  - apply Ii.
+  - move => G' h.
+    apply Ii.
     assert (incl (p::G) (p :: G')).
     apply incl_cc.
     exact h.
     apply IHnd.
     exact H0.
-  - apply (Ie G' p q).
+  - move => G' H1.
+    apply (Ie G' p q).
     apply IHnd1.
-    exact h.
+    exact H1.
     apply IHnd2.
-    exact h.
-  - apply Cl.
+    exact H1.
+  - move => G' H1.
+    apply Cl.
 Qed.
+
+
+
 
 (* Discharges the inclusion goals we meet below *)
 Ltac incl_tac := let x := fresh in move => x /=; rewrite ?in_app_iff /=; tauto.
@@ -248,42 +269,63 @@ Definition suits I G :=
 you may admit it before doing the next lemmas *)
 Lemma sound : forall G p, nd G p -> forall I, suits I G -> val I p = true.
 Proof.
+move => G p.
+move => H.
+induction H.
+- move => I.
+  move => h.
+  assert (val I BOT = true).
+  exact (IHnd I h).
+  simpl in H0.
+  discriminate.
+- move => I.
+  unfold suits.
+  move => h.
+  exact (h p H).
+- move => I.
+  move => h.
+  simpl.
+  destruct (val I p) eqn:Hp.
+  destruct (val I q) eqn:Hq.
+  reflexivity.
+  assert (val I q = true).
+  apply IHnd.
+  unfold suits.
+  move => r Hr.
+  unfold suits in h.
+  simpl in Hr.
+  destruct Hr as [Heq | Hin].
+  symmetry in Heq.
+  rewrite Heq.
+  exact Hp.
+  exact (h r Hin).
+  rewrite Hq in H0.
+  exact H0.
+  reflexivity.
+- move => I.
+  move => h.
+  simpl in IHnd2.
+  destruct (val I p) eqn:Hp.
+  destruct (val I q) eqn:Hq.
+  reflexivity.
+  assert ((if val I p then if val I q then true else false else true) = true).
+  apply IHnd2.
+  exact h.
+  rewrite Hp Hq in H1.
+  exact H1.
+  assert (val I p = true).
+  apply IHnd1.
+  exact h.
+  rewrite Hp in H1.
+  discriminate.
+- move => I.
+  move => h.
+  simpl.
+  destruct (val I p) eqn:Hp.
+  reflexivity.
+  reflexivity.
+Qed.
 
-  move => G0 p0 ndgp I suitsig.
-  induction ndgp.
-  - assert (val I BOT = true). 
-      exact (IHndgp suitsig).
-    discriminate.
-  - apply suitsig.
-    exact H.
-  - simpl.
-    case E0: (val I p); try done.
-    case E1: (val I q); try done.
-    assert (suits I (p :: G)).
-      move => p0 inp0g.
-      elim inp0g.
-      * move => pp0.
-        rewrite <- pp0.
-        exact E0.
-      * move => inp0.
-        apply suitsig.
-        exact inp0.
-      * assert (val I q = true).
-          exact (IHndgp H).
-        rw E1 in H0.
-        discriminate.
-  - assert (val I p = true).
-      exact (IHndgp1 suitsig).
-    assert (val I (IMP p q) = true).
-      exact (IHndgp2 suitsig).
-    simpl in H0.
-    rw H in H0.
-    elim H0.
-    case E: (val I q); try done.
-  - simpl.
-    case E: (val I p); try done.
-
-Qed.    
 
 (* translating PROP to IFE formulas *)
 Fixpoint trad (P:PROP) :=
@@ -291,8 +333,8 @@ Fixpoint trad (P:PROP) :=
   | PBOT => BOT
   | PVAR n => VAR n
   | PIMP A B => IMP (trad A)(trad B)
-  | PAND A B => BOT (* FIX ME !!! *)
-  | POR A B => BOT (* FIX ME !!! *)
+  | PAND A B => NOT (IMP (trad A) (NOT (trad B)))
+  | POR A B => IMP (NOT (trad A)) (trad B)
   end.
 
 (* We also translate contexts *)
@@ -301,15 +343,88 @@ Definition ltrad := (map trad).
 (* Truth values commute with translations *)
 Lemma com1 : forall A I,
     pval I A = val I (trad A).
-Admitted.
+    move => A I.
+    induction A.
+    - simpl. reflexivity.
+    - simpl.
+      rewrite <- IHA1.
+      rewrite <- IHA2.
+      destruct (pval I A1) eqn:HA1.
+      destruct (pval I A2) eqn:HA2.
+      reflexivity.
+      reflexivity.
+      simpl.
+      destruct (pval I A2) eqn:HA2.
+      reflexivity.
+      reflexivity.
+    - simpl.
+      rewrite <- IHA1.
+      rewrite <- IHA2.
+      destruct (pval I A1) eqn:HA1.
+      destruct (pval I A2) eqn:HA2.
+      trivial.
+      trivial.
+      trivial.
+    - simpl.
+      rewrite <- IHA1.
+      rewrite <- IHA2.
+      destruct (pval I A1) eqn:HA1.
+      destruct (pval I A2) eqn:HA2.
+      trivial.
+      trivial.
+      trivial.
+    - simpl.
+      trivial.
+Qed.
 
 
+Lemma trad_map_remove : forall G p,
+    In p G -> In (trad p) (map trad G).
+    induction G.
+    - done.
+    - move => p H.
+      simpl in H.
+      simpl.
+      destruct H as [H1 | H2].
+      left.
+      rewrite H1.
+      reflexivity.
+      right.
+      exact (IHG p H2).
+Qed.
 (* Translation commutes with provability *)
 Lemma pnd_nd :  forall G A, pnd G A -> nd (ltrad G) (trad A).
 induction 1; simpl.
+- unfold ltrad.
+  apply Ax.
+  apply trad_map_remove.
+  done.
+- apply Ii.
+  apply Fe.
+  unfold NOT.
+  apply Ie with (p := trad A).
+  apply (nd_incl (ltrad G) (trad A)).
+  exact IHpnd.
+  incl_tac.
+  apply Ax.
+  simpl. 
+  left.
+  reflexivity.
+- apply Ii.
+  apply weak_cons.
+  exact IHpnd.
+- apply (Ie (ltrad G) (NOT (NOT (trad C))) (trad C)).
+  apply Ii.
+  assert (HA : nd (NOT (trad C) :: ltrad G) (NOT (trad A))).
+  
 Admitted.
-
-
+(*
+Inductive nd : list prop -> prop -> Prop :=
+  Fe : forall G p, nd G BOT -> nd G p
+| Ax : forall G p, In p G -> nd G p
+| Ii : forall G p q, nd (p::G) q -> nd G (IMP p q)
+| Ie : forall G p q, nd G p -> nd G (IMP p q) -> nd G q
+| Cl : forall G p, nd G (IMP (IMP (IMP p BOT) BOT) p).*)
 
 
 (* Back-translation prop -> PROP *)
