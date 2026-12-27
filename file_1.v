@@ -248,63 +248,42 @@ Definition suits I G :=
 you may admit it before doing the next lemmas *)
 Lemma sound : forall G p, nd G p -> forall I, suits I G -> val I p = true.
 Proof.
-move => G p.
-move => H.
-induction H; move => I h.
-- move => I.
-  move => h.
-  assert (val I BOT = true).
-  exact (IHnd I h).
-  simpl in H0.
-  discriminate.
-- move => I.
-  unfold suits.
-  move => h.
-  exact (h p H).
-- move => I.
-  move => h.
-  simpl.
-  destruct (val I p) eqn:Hp.
-  destruct (val I q) eqn:Hq.
-  reflexivity.
-  assert (val I q = true).
-  apply IHnd.
-  unfold suits.
-  move => r Hr.
-  unfold suits in h.
-  simpl in Hr.
-  destruct Hr as [Heq | Hin].
-  symmetry in Heq.
-  rewrite Heq.
-  exact Hp.
-  exact (h r Hin).
-  rewrite Hq in H0.
-  exact H0.
-  reflexivity.
-- move => I.
-  move => h.
-  simpl in IHnd2.
-  destruct (val I p) eqn:Hp.
-  destruct (val I q) eqn:Hq.
-  reflexivity.
-  assert ((if val I p then if val I q then true else false else true) = true).
-  apply IHnd2.
-  exact h.
-  rewrite Hp Hq in H1.
-  exact H1.
-  assert (val I p = true).
-  apply IHnd1.
-  exact h.
-  rewrite Hp in H1.
-  discriminate.
-- move => I.
-  move => h.
-  simpl.
-  destruct (val I p) eqn:Hp.
-  reflexivity.
-  reflexivity.
-Qed.
 
+  move => G0 p0 ndgp I suitsig.
+  induction ndgp.
+  - assert (val I BOT = true). 
+      exact (IHndgp suitsig).
+    discriminate.
+  - apply suitsig.
+    exact H.
+  - simpl.
+    case E0: (val I p); try done.
+    case E1: (val I q); try done.
+    assert (suits I (p :: G)).
+      move => p0 inp0g.
+      elim inp0g.
+      * move => pp0.
+        rewrite <- pp0.
+        exact E0.
+      * move => inp0.
+        apply suitsig.
+        exact inp0.
+      * assert (val I q = true).
+          exact (IHndgp H).
+        rw E1 in H0.
+        discriminate.
+  - assert (val I p = true).
+      exact (IHndgp1 suitsig).
+    assert (val I (IMP p q) = true).
+      exact (IHndgp2 suitsig).
+    simpl in H0.
+    rw H in H0.
+    elim H0.
+    case E: (val I q); try done.
+  - simpl.
+    case E: (val I p); try done.
+
+Qed.    
 
 (* translating PROP to IFE formulas *)
 Fixpoint trad (P:PROP) :=
