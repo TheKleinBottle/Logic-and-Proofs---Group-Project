@@ -51,25 +51,20 @@ Lemma psound : forall G p, pnd G p ->
                            forall I, psuits I G -> pval I p = true.
 Proof. 
 move => G p H.
-induction H.
-- move => I.
-  unfold psuits.
-  move => p0.
+induction H; move => I.
+- move => p0.
   exact (p0 p H).
-- move => I.
-  move => H2.
+- move => H2.
   simpl.
   apply Bool.orb_true_iff.
   left.
   exact (IHpnd I H2).
-- move => I.
-  move => H2.
+- move => H2.
   simpl.
   apply Bool.orb_true_iff.
   right.
   exact (IHpnd I H2).
-- move => I.
-  move => H2.
+- move => H2.
   assert (Hpor : pval I (POR A B) = true).
   apply IHpnd1.
   exact H2.
@@ -94,31 +89,27 @@ induction H.
   apply HB.
   unfold psuits in H2.
   exact (H2 p Hp).
-- move => I.
-  move => H2.
+- move => H2.
   simpl.
   apply Bool.andb_true_iff.
   split.
   exact (IHpnd1 I H2).
   exact (IHpnd2 I H2).
-- move => I.
-  move => H2.
+- move => H2.
   assert (Hconj: pval I (PAND A B) = true).
   exact (IHpnd I H2).
   simpl in Hconj.
   apply Bool.andb_true_iff in Hconj.
   destruct Hconj as [HA HB].
   exact HA.
-- move => I.
-  move => H2.
+- move => H2.
   assert (Hconj: pval I (PAND A B) = true).
   exact (IHpnd I H2).
   simpl in Hconj.
   apply Bool.andb_true_iff in Hconj.
   destruct Hconj as [HA HB].
   exact HB.
-- move => I.
-  move => H2.
+- move => H2.
   simpl.
   destruct (pval I A) eqn:HA.
   apply IHpnd.
@@ -130,8 +121,7 @@ induction H.
   unfold psuits in H2.
   exact (H2 p Hp).
   reflexivity.
-- move => I.
-  move => H2.
+- move => H2.
   assert (Himp: pval I (PIMP A B) = true).
   exact (IHpnd2 I H2).
   simpl in Himp.
@@ -141,8 +131,7 @@ induction H.
   exact (IHpnd1 I H2).
   rewrite H1 in HA.
   discriminate HA.
-- move => I.
-  move => H2.
+- move => H2.
   simpl.
   apply Bool.orb_true_iff.
   destruct (pval I A) eqn:HA.
@@ -150,15 +139,13 @@ induction H.
   reflexivity.
   right.
   reflexivity.
-- move => I.
-  move => H2.
+- move => H2.
   destruct (pval I A) eqn:HA.
   reflexivity.
   apply IHpnd in H2.
   simpl in H2.
   exact H2.
-- move => I. 
-  unfold psuits.
+- unfold psuits.
   move => p.
   apply IHpnd.
   unfold psuits.
@@ -197,34 +184,26 @@ Proof. by move => T a l l' h x [<-|hx]; [left | right; apply h]. Qed.
 Lemma nd_incl : forall G p, nd G p -> forall G', incl G G' -> nd G' p.
 Proof.
   move => G p H.
-  induction H.
-  - move => G' h.
-    apply Fe.
+  induction H; move => G' h.
+  - apply Fe.
     apply IHnd.
     exact h.
-  - move => G' h.
-    apply Ax.
+  - apply Ax.
     apply  h.
     exact H.
-  - move => G' h.
-    apply Ii.
+  - apply Ii.
     assert (incl (p::G) (p :: G')).
     apply incl_cc.
     exact h.
     apply IHnd.
     exact H0.
-  - move => G' H1.
-    apply (Ie G' p q).
+  - apply (Ie G' p q).
     apply IHnd1.
-    exact H1.
+    exact h.
     apply IHnd2.
-    exact H1.
-  - move => G' H1.
-    apply Cl.
+    exact h.
+  - apply Cl.
 Qed.
-
-
-
 
 (* Discharges the inclusion goals we meet below *)
 Ltac incl_tac := let x := fresh in move => x /=; rewrite ?in_app_iff /=; tauto.
@@ -271,7 +250,7 @@ Lemma sound : forall G p, nd G p -> forall I, suits I G -> val I p = true.
 Proof.
 move => G p.
 move => H.
-induction H.
+induction H; move => I h.
 - move => I.
   move => h.
   assert (val I BOT = true).
