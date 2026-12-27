@@ -319,10 +319,12 @@ induction H.
   rewrite Hp in H1.
   discriminate.
 - move => I.
-
-  
-  
-Admitted.
+  move => h.
+  simpl.
+  destruct (val I p) eqn:Hp.
+  reflexivity.
+  reflexivity.
+Qed.
 
 
 (* translating PROP to IFE formulas *)
