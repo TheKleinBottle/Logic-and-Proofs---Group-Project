@@ -416,17 +416,87 @@ induction 1; simpl.
 - apply (Ie (ltrad G) (NOT (NOT (trad C))) (trad C)).
   apply Ii.
   assert (HA : nd (NOT (trad C) :: ltrad G) (NOT (trad A))).
-  
+  apply Ii.
+  unfold NOT.
+  give_up.
+  give_up.
+  give_up.
+- apply Ii.
+  apply (Ie (IMP (trad A) (NOT (trad B)) :: ltrad G)
+            (trad B) BOT).
+  apply (nd_incl (ltrad G) (trad B)).
+  exact IHpnd2.
+  incl_tac.
+  apply Ii.
+  apply (Ie (trad B :: IMP (trad A) (NOT (trad B)) :: ltrad G)
+            (trad B) BOT).
+  apply Ax.
+  simpl. 
+  left. 
+  reflexivity.
+  apply (Ie (trad B :: IMP (trad A) (NOT (trad B)) :: ltrad G)
+            (trad A) (NOT (trad B))).
+  apply (nd_incl (ltrad G) (trad A)).
+  exact IHpnd1.
+  incl_tac.
+  apply Ax.
+  simpl. 
+  right. 
+  left. 
+  reflexivity.
+ - apply (Ie (ltrad G) (NOT (NOT (trad A))) (trad A)).
+  apply Ii.
+  simpl in IHpnd.
+  apply (Ie (NOT (trad A) :: ltrad G)(IMP (trad A) (NOT (trad B))) BOT).
+  apply Ii.
+  apply Fe.
+  apply (Ie (trad A :: NOT (trad A) :: ltrad G) (trad A) BOT).
+  apply Ax.
+  simpl. 
+  left. 
+  reflexivity.
+  apply Ax.
+  simpl. 
+  right. 
+  left. 
+  reflexivity.
+  apply (nd_incl (ltrad G) (NOT (IMP (trad A) (NOT (trad B))))).
+  exact IHpnd.
+  incl_tac.
+  apply Cl.
+- apply (Ie (ltrad G) (NOT (NOT (trad B))) (trad B)).
+  apply Ii.
+  apply (Ie (NOT (trad B) :: ltrad G) (IMP (trad A) (NOT (trad B))) BOT).
+  apply Ii.
+  apply Ax.
+  simpl. right. left. reflexivity.
+  apply (nd_incl (ltrad G)(NOT (IMP (trad A) (NOT (trad B))))).
+  exact IHpnd.
+  incl_tac.
+  apply Cl.
+- apply Ii.
+  exact IHpnd.
+- apply (Ie (ltrad G) (trad A) (trad B)).
+  exact IHpnd1.
+  exact IHpnd2.
+- apply Ii.
+  apply Ii.
+  apply (Ie (trad A :: NOT (trad A) :: ltrad G)(trad A) BOT).
+  apply Ax.
+  simpl.
+  left.
+  reflexivity.
+  apply Ax.
+  simpl.
+  right.
+  left.
+  reflexivity.
+- apply Fe.
+  simpl in IHpnd.
+  exact IHpnd.
+- apply weak_cons.
+  exact IHpnd.
 Admitted.
-(*
-Inductive nd : list prop -> prop -> Prop :=
-  Fe : forall G p, nd G BOT -> nd G p
-| Ax : forall G p, In p G -> nd G p
-| Ii : forall G p q, nd (p::G) q -> nd G (IMP p q)
-| Ie : forall G p q, nd G p -> nd G (IMP p q) -> nd G q
-| Cl : forall G p, nd G (IMP (IMP (IMP p BOT) BOT) p).*)
-
-
 (* Back-translation prop -> PROP *)
 Fixpoint dart (P:prop) :=
   match P with
@@ -440,11 +510,71 @@ Definition ldart := map dart.
 
 Lemma pnd_dne : forall G A, pnd G (PNOT (PNOT A)) -> pnd G A.
 Proof.
-Admitted.
+move => G A H.
+apply (Pore G A (PNOT A) A).
+apply PEM.
+apply PAx.
+simpl.
+left.
+reflexivity.
+apply PFe with (A := A).
+apply (Pimpe (PNOT A :: G) (PNOT A) (PBOT)).
+apply PAx.
+simpl.
+left.
+reflexivity.
+apply PWk.
+exact H.
+Qed.
 
-Lemma DN : forall G A, pnd G (PIMP (PNOT (PNOT A)) A).
+Lemma dart_map_remove: forall G p, In p G -> In (dart p) (ldart G).
 Proof.
-Admitted.
+  move => G p.
+  induction G.
+  trivial.
+  simpl.
+  move => assump.
+  case assump.
+  * move => ap.
+    left.
+    rewrite ap.
+    reflexivity.
+  * move => H.
+    right.
+    apply (IHG H).
 
+Qed.
 Lemma nd_pnd : forall G A, nd G A -> pnd (ldart G)(dart A).
-Admitted.
+move => G A H.
+induction H.
+- simpl in IHnd.
+  apply PFe.
+  exact IHnd.
+- apply PAx.
+  apply dart_map_remove.
+  exact H.
+- apply Pimpi.  
+  exact IHnd.
+- apply (Pimpe (ldart G) (dart p) (dart q)).
+  exact IHnd1.
+  exact IHnd2.
+- change (pnd (ldart G) (PIMP (PNOT (PNOT (dart p))) (dart p))).
+  apply Pimpi.
+  apply pnd_dne.
+  apply PAx.
+  simpl.
+  left.
+  reflexivity.
+Qed.
+
+
+
+
+
+
+
+
+
+
+
+
