@@ -343,6 +343,7 @@ Definition ltrad := (map trad).
 (* Truth values commute with translations *)
 Lemma com1 : forall A I,
     pval I A = val I (trad A).
+Proof.
     move => A I.
     induction A.
     - simpl. reflexivity.
@@ -380,6 +381,7 @@ Qed.
 
 Lemma trad_map_remove : forall G p,
     In p G -> In (trad p) (map trad G).
+Proof.
     induction G.
     - done.
     - move => p H.
@@ -394,6 +396,7 @@ Lemma trad_map_remove : forall G p,
 Qed.
 (* Translation commutes with provability *)
 Lemma pnd_nd :  forall G A, pnd G A -> nd (ltrad G) (trad A).
+Proof.
 induction 1; simpl.
 - unfold ltrad.
   apply Ax.
