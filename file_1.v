@@ -418,12 +418,40 @@ induction 1; simpl.
   exact IHpnd.
 - apply (Ie (ltrad G) (NOT (NOT (trad C))) (trad C)).
   apply Ii.
+  unfold NOT.
   assert (HA : nd (NOT (trad C) :: ltrad G) (NOT (trad A))).
   apply Ii.
   unfold NOT.
-  give_up.
-  give_up.
-  give_up.
+  apply (Ie (trad A :: NOT (trad C) :: ltrad G) (trad C) BOT).
+  apply (nd_incl (trad A :: ltrad G) (trad C)).
+  exact IHpnd2.
+  incl_tac.
+  apply Ax.
+  simpl.
+  right.
+  left.
+  reflexivity.
+  assert (HB : nd (NOT (trad C) :: ltrad G) (trad B)).
+  apply (Ie (NOT (trad C) :: ltrad G) (NOT (trad A)) (trad B)).
+  exact HA.
+  apply (nd_incl (ltrad G) (IMP (NOT (trad A)) (trad B))).
+  exact IHpnd1.
+  incl_tac.
+  apply (Ie (IMP (trad C) BOT :: ltrad G) (trad B) BOT).
+  apply (nd_incl (NOT (trad C) :: ltrad G)(trad B)).
+  exact HB.
+  incl_tac.
+  apply Ii.
+  apply (Ie (trad B :: IMP (trad C) BOT :: ltrad G) (trad C) BOT).
+  apply (nd_incl (trad B :: ltrad G) (trad C)).
+  exact IHpnd3.
+  incl_tac.
+  apply Ax.
+  simpl.
+  right.
+  left.
+  reflexivity.
+  apply Cl.
 - apply Ii.
   apply (Ie (IMP (trad A) (NOT (trad B)) :: ltrad G)
             (trad B) BOT).
@@ -569,15 +597,3 @@ induction H.
   left.
   reflexivity.
 Qed.
-
-
-
-
-
-
-
-
-
-
-
-
