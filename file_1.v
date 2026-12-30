@@ -527,7 +527,8 @@ induction 1; simpl.
   exact IHpnd.
 - apply weak_cons.
   exact IHpnd.
-Admitted.
+Qed.
+  
 (* Back-translation prop -> PROP *)
 Fixpoint dart (P:prop) :=
   match P with
@@ -537,7 +538,6 @@ Fixpoint dart (P:prop) :=
   end.
 
 Definition ldart := map dart.
-
 
 Lemma pnd_dne : forall G A, pnd G (PNOT (PNOT A)) -> pnd G A.
 Proof.
